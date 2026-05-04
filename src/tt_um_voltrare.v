@@ -1,11 +1,6 @@
-/*
- * Copyright (c) 2024 LIM ZING
- * SPDX-License-Identifier: Apache-2.0
- */
-
 `default_nettype none
 
-module tt_um_seapanda0 (
+module tt_um_voltrare (
     input  wire [7:0] ui_in,    // Dedicated inputs
     output wire [7:0] uo_out,   // Dedicated outputs
     input  wire [7:0] uio_in,   // IOs: Input path
@@ -15,20 +10,23 @@ module tt_um_seapanda0 (
     input  wire       clk,      // clock
     input  wire       rst_n     // reset_n - low to reset
 );
-
-  dsp_fir m1 (
-    .data_in(ui_in),
-    .data_out(uo_out),
-    .clk_dac(uio_out[1]),
-    .clk_adc(uio_out[0]),
-    .mode(uio_in[2]),
+  
+  uart_spi_ascii_art m1 (
     .clk(clk),
-    .rst_n(rst_n)
+    .rst_n(rst_n),
+    .tx_send(uio_in[0]),
+    .tx_data(ui_in),
+    .tx_busy(uo_out[1]),
+    .tx_data_out(uo_out[0])
   );
-  // avoid linter warning about unused pins:
-  wire _unused_pins = &{ena, uio_out[7:2], uio_oe[7:2], uio_in[7:1],1'b0};
 
+
+  // avoid linter warning about unused pins:
+  wire _unused_pins = &{ena, uio_out, uio_oe, uio_in[7:1], uo_out[7:2], 1'b0};
+  
   // Tie unused outputs to 0
+  assign uio_out[0] = 1'b0;
+  assign uio_out[1] = 1'b0;
   assign uio_out[2] = 1'b0;
   assign uio_out[3] = 1'b0;
   assign uio_out[4] = 1'b0;
@@ -36,9 +34,16 @@ module tt_um_seapanda0 (
   assign uio_out[6] = 1'b0;
   assign uio_out[7] = 1'b0;
 
-  // IO 1 and 2 is ADC CLK
-  assign uio_oe[0]  = 1'b1;
-  assign uio_oe[1]  = 1'b1;
+  assign uo_out[2] = 1'b0;
+  assign uo_out[3] = 1'b0;
+  assign uo_out[4] = 1'b0;
+  assign uo_out[5] = 1'b0;
+  assign uo_out[6] = 1'b0;
+  assign uo_out[7] = 1'b0;
+
+  // disable outputs on birectional pins
+  assign uio_oe[0]  = 1'b0;
+  assign uio_oe[1]  = 1'b0;
   assign uio_oe[2]  = 1'b0;
   assign uio_oe[3]  = 1'b0;
   assign uio_oe[4]  = 1'b0;
@@ -46,4 +51,5 @@ module tt_um_seapanda0 (
   assign uio_oe[6]  = 1'b0;
   assign uio_oe[7]  = 1'b0;
 
+                                                                                                                                                                                                                                            
 endmodule  // tt_um_factory_test
